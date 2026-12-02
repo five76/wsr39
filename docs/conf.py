@@ -17,9 +17,9 @@
 
 # -- Project information -----------------------------------------------------
 
-project = 'Сетевое и системное администрирование'
-copyright = '2020-2022'
-author = 'qwe'
+project = 'ОСС'
+copyright = '2024-2025'
+author = 'autor'
 
 
 # -- General configuration ---------------------------------------------------
@@ -58,7 +58,7 @@ html_theme = 'furo'
 #html_sidebars = {
 #    "**": ["about.html", "searchbox.html", "localtoc.html", "navigation.html"]
 #}
-html_title = 'Сетевое и системное администрирование'
+html_title = 'ОСС'
 html_theme_options = {
     "prev_next_buttons_location": "both",
     "navigation_with_keys": True,
