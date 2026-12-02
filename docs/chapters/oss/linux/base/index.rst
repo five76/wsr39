@@ -5,3 +5,4 @@
    :maxdepth: 5
    
    text/index.rst
+   dhcp/index.rst
