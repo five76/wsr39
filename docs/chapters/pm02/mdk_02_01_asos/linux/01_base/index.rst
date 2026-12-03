@@ -6,3 +6,4 @@
    :caption: Оглавление
 
    01_hostname/hostname
+   02_ipa/ipa
