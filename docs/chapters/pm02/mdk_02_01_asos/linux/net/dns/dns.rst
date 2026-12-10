@@ -438,20 +438,22 @@ IP адреса. Например, 178.11.201.64.
 
 ::
 
-	vim /etc/rfc1912.conf
+	vim /etc/bind/local.conf
 
 2) Внести изменения
 
 ::
 
-	zone "hq.local"{            // название зоны
+	zone "hq.local" IN {        // название зоны
 		type master;            // master - главный сервер для зоны
 		file "hq";              // файл с описанием зоны /etc/bind/zone/hq (каталог описан в /etc/bind/zone)
 		allow-update{ none; };  // кто может обновить сведения (none - никто) 
+		allow-query{ any; };  // кто может делать запрос (any - любой) 
+		allow-transfer{ none; };  // кто может забрать его  (none - никто) 
 		
 	};
 
-.. figure:: img/dns_08.png
+.. figure:: img/dns_09.png
    :scale: 100 %
    :align: center
    :alt: asda
