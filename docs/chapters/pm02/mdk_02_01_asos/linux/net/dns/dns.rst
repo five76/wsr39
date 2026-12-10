@@ -356,7 +356,19 @@ IP адреса. Например, 178.11.201.64.
 
 .. raw:: html
 
-	<table border="1">
+	<style>
+     .sphinx-custom-table {
+       border-collapse: collapse;
+       width: 100%;
+     }
+     .sphinx-custom-table th,
+     .sphinx-custom-table td {
+       border: 1px solid #444;
+       padding: 6px 8px;
+     }
+    </style>
+
+    <table class="sphinx-custom-table">
 	 <thead>
 	   <tr>
 		 <th>Хост
@@ -367,7 +379,7 @@ IP адреса. Например, 178.11.201.64.
 	   <tr>
 		 <td>HQ-RTR</td>
 		 <td>A: hq-rtr.hq.local<br>
-		     СNAME: dns.203.yupk.ru
+		     СNAME: dns.hq.local
 		 </td>
 	   </tr>
 	   <tr>
