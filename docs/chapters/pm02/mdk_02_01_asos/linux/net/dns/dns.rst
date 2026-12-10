@@ -349,14 +349,14 @@ IP адреса. Например, 178.11.201.64.
 .. tabularcolumns:: |p{2cm}|p{7cm}|
 
 .. csv-table:: Lorem Ipsum
-:file: _files/zone01.csv
-:header-rows: 1
-:class: longtable
-:widths: 1 
+	:file: _files/zone01.csv
+	:header-rows: 1
+	:class: longtable
+	:widths: 1 
 
 .. raw:: html
 
-	<table>
+	<table border="1">
 	 <thead>
 	   <tr>
 		 <th>Хост
@@ -366,7 +366,9 @@ IP адреса. Например, 178.11.201.64.
 	 <tbody>
 	   <tr>
 		 <td>HQ-RTR</td>
-		 <td>A: hq-rtr.hq.local</td>
+		 <td>A: hq-rtr.hq.local<br>
+		     СNAME: dns.203.yupk.ru
+		 </td>
 	   </tr>
 	   <tr>
 		 <td>HQ-CLI</td>
