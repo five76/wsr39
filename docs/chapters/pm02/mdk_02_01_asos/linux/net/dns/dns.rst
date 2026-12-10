@@ -334,11 +334,11 @@ IP адреса. Например, 178.11.201.64.
 2) Сопоставление имен необходимо организовать в соответствии с Таблицей:
 
 .. list-table:: Пример таблицы
-:width: 100
-:align: left
-:header-rows: 1
+	:width: 100
+	:align: left
+	:header-rows: 1
 
-* - Item 1
-  - Description 1
-* - Item 2
-  - Description 2
+	* - Item 1
+	  - Description 1
+	* - Item 2
+	  - Description 2
