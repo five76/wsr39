@@ -1,0 +1,3 @@
+Хост,DNS-имя
+HQ-RTR,"A: hq-rtr.hq.local"
+HQ-CLI,"A: hq-cli.hq.local"

@@ -345,3 +345,11 @@ IP адреса. Например, 178.11.201.64.
 	    \n C-NAME
 	* - HQ-CLI
 	  - A: hq-cli.hq.local
+
+.. tabularcolumns:: |p{2cm}|p{7cm}|
+
+.. csv-table:: Lorem Ipsum
+	:file: _files/zone01.csv
+	:header-rows: 1
+	:class: longtable
+	:widths: 1 
