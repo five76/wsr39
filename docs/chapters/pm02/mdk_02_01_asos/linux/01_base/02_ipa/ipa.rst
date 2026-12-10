@@ -40,7 +40,8 @@ Netplan это утилита для настройки сети. Настрой
        :align: center
        :alt: asda
 
-**HQ-RTR:**
+HQ-RTR
+======
 
 1. Перейти в каталог /etc/netplan и проверить содержимое:
 
@@ -106,4 +107,13 @@ Netplan это утилита для настройки сети. Настрой
        :alt: asda
 	  
 
-**HQ-CLI**
+HQ-CLI
+======
+
+1. Зайти в систему:
+
+login: resu
+
+password: resu
+
+2. 

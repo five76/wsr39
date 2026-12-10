@@ -338,7 +338,9 @@ IP адреса. Например, 178.11.201.64.
 	:align: left
 	:header-rows: 1
 
-	* - Item 1
-	  - Description 1
-	* - Item 2
-	  - Description 2
+	* - Хост
+	  - DNS-имя
+	* - HQ-RTR
+	  - A: hq-rtr.hq.local
+	* - HQ-CLI
+	  - A: hq-cli.hq.local
