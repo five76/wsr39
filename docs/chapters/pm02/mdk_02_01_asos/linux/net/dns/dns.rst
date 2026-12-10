@@ -349,7 +349,28 @@ IP адреса. Например, 178.11.201.64.
 .. tabularcolumns:: |p{2cm}|p{7cm}|
 
 .. csv-table:: Lorem Ipsum
-	:file: _files/zone01.csv
-	:header-rows: 1
-	:class: longtable
-	:widths: 1 
+:file: _files/zone01.csv
+:header-rows: 1
+:class: longtable
+:widths: 1 
+
+.. raw:: html
+
+	<table>
+	 <thead>
+	   <tr>
+		 <th>Хост
+		 <th>DNS имя
+	   </tr>
+	 </thead>
+	 <tbody>
+	   <tr>
+		 <td>HQ-RTR</td>
+		 <td>A: hq-rtr.hq.local</td>
+	   </tr>
+	   <tr>
+		 <td>HQ-CLI</td>
+		 <td>A: hq-cli.hq.local</td>
+	   </tr>
+	 </tbody>
+	</table>
