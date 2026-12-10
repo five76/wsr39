@@ -342,6 +342,6 @@ IP адреса. Например, 178.11.201.64.
 	  - DNS-имя
 	* - HQ-RTR
 	  - A: hq-rtr.hq.local
-	    C-NAME
+	    \n C-NAME
 	* - HQ-CLI
 	  - A: hq-cli.hq.local
