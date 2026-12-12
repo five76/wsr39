@@ -750,3 +750,150 @@ hq.local IN NS hq-rtr.hq.local.
    :scale: 100 %
    :align: center
    :alt: asda
+   
+DDNS
+****
+
+**DDNS (Dynamic DNS, динамический DNS)** — это технология, которая позволяет обращаться к устройству по постоянному доменному имени, даже если его публичный IP‑адрес регулярно меняется.
+
+DHCP сервер выдаёт абонентам динамические IP‑адреса: адрес может измениться при перезагрузке роутера или по истечении срока аренды. 
+Это ломает удалённый доступ к устройствам — камерам, NAS, серверу, роутеру и т. п., потому что старое соответствие «домен → IP» становится неактуальным. 
+DDNS решает эту проблему: при смене IP запись в DNS обновляется автоматически.
+
+Настройка DDNS
+==============
+
+Настройка bind
+--------------
+
+1) Открыть файл /etc/bind/named.conf и внести изменения (проверить наличие строки):
+
+::
+
+	vim /etc/bind/named.conf
+
+::
+
+	include "/etc/bind/rndc.conf";
+
+.. figure:: img/dns_15.png
+   :scale: 100 %
+   :align: center
+   :alt: asda	
+
+Данная строка указывает на RNDC-ключ, который нужен для проверки подлинности серверов, имеющих право вносить изменения в зону, 
+данный ключ создается автоматически при установке BIND.
+
+2) Привести описания зон к следующему виду. Для прямой зоны:
+
+::
+
+	vim /etc/bind/local.conf
+
+::
+
+	zone "hq.local"  IN {
+		type master;
+		file "hq.local";
+		allow-transfer { none; };
+		allow-update { key rndc-key; };
+	};
+	
+.. figure:: img/dns_16.png
+   :scale: 100 %
+   :align: center
+   :alt: asda	
+
+Опция **allow-update** разрешает обновлять зоны предъявителю RNDC-ключа
+
+
+3) Проверить отсутствие ошибок:
+
+::
+
+	named-checkconf local.conf
+
+4) Перезапустить службу DNS:
+
+::
+
+	systemctl restart bind
+	
+Настройка dhcpd
+----------------
+
+5) Cкопировать с первичного DNS-сервера файл RNDC-ключа /etc/bind/rndc.key и поместим его в /etc/dhcp:
+
+::
+
+	cp /etc/bind/rndc.key /etc/dhcp
+	
+6) Установить права на этот файл:
+
+::
+
+	chown root:root /etc/dhcp/rndc.key
+	chmod 640 /etc/dhcp/rndc.key
+	
+7) Открыть **/etc/dhcp/dhcpd.conf** и добавить (изменить) два блока:
+
+**Блок 1:**
+
+::
+
+	ddns-updates on;
+	ddns-update-style interim;
+	ignore client-updates;
+	update-static-leases on;
+	
+Данные опции включают динамическое обновление DNS и предписывают делать это в том числе и для статических записей. 
+
+
+**Блок 2:**
+
+::
+
+	include "/etc/dhcp/rndc.key";
+
+	zone hq.local. {
+		primary 192.168.0.1;
+		key rndc-key;
+	}
+	
+Импортирован RNDC-ключ и указали DNS-зоны, которые нужно обновлять. 
+
+.. attention:: Имена зон записаны в абсолютном формате, т.е. с точкой на конце. Внутри каждой секции указывается адрес первичного DNS-сервера и ключ доступа к нему.
+
+8) Проверить конфигурацию на ошибки:
+
+::
+
+	dhcpd -t -cf /etc/dhcp/dhcpd.conf
+
+9) Перезапустить DHCP-сервер:
+
+::
+
+	systemctl restart dhcpd
+	
+10) Проверить работу мы можем после получения клиентом адреса выполнив DNS-запрос по его имени хоста:
+
+::
+
+	nslookup  hq-cli
+	
+Либо с явным указанием DNS-сервера, которому направляется запрос:
+
+::
+
+	nslookup hq-cli 192.168.0.1
+	
+.. figure:: img/dns_17.png
+   :scale: 100 %
+   :align: center
+   :alt: asda	
+
+
+Источники:
+
+https://interface31.ru/post/dinamicheskoe-obnovlenie-dns-servera-bind-9-pri-pomoshhi-isc-dhcp/
