@@ -874,7 +874,7 @@ DDNS решает эту проблему: при смене IP запись в 
 	option domain-name "hq.local";
 	option domain-search "hq.local";
 
-.. figure:: img/dns_17.png
+.. figure:: img/dns_17_1.png
    :scale: 100 %
    :align: center
    :alt: asda
