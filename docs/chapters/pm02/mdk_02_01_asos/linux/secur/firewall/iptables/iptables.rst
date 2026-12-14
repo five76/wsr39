@@ -305,3 +305,128 @@ IPTABLES
 		</tr>
 	  </tbody>
 	</table>
+	
+**Неявные критерии**
+
+Критерии, которые подгружаются неявно и становятся доступны, например при указании
+критерия, например **--protocol tcp**. Существует три автоматически подгружаемых расширения,
+это **TCP** критерии, **UDP** критерии и **ICMP** критерии.
+
+.. raw:: html
+
+	<style>
+     .sphinx-custom-table {
+       border-collapse: collapse;
+       width: 100%;
+     }
+     .sphinx-custom-table th,
+     .sphinx-custom-table td {
+       border: 1px solid #444;
+       padding: 6px 8px;
+     }
+    </style>
+	
+	<table class="sphinx-custom-table"> 
+	  <thead>
+		<tr>
+		  <th>Критерий</th>
+		  <th>Что проверяет</th>
+		  <th>Пример</th>
+		</tr>
+	  </thead>
+	  <tbody>
+		<tr>
+		  <td><code>--dport порт[:порт]</code></td>
+		  <td>порт назначения (диапазон через двоеточие)</td>
+		  <td><code>--dport 22</code>, <code>--dport 1024:65535</code></td>
+		</tr>
+		<tr>
+		  <td><code>--sport порт[:порт]</code></td>
+		  <td>порт источника</td>
+		  <td><code>--sport 53</code></td>
+		</tr>
+		<tr>
+		  <td><code>--tcp-flags</code></td>
+		  <td>конкретные TCP-флаги</td>
+		  <td><code>--tcp-flags SYN,ACK SYN</code></td>
+		</tr>
+		<tr>
+		  <td><code>--syn</code></td>
+		  <td>пакет с флагом SYN (начало соединения)</td>
+		  <td><code>--syn</code></td>
+		</tr>
+		<tr>
+		  <td><code>--icmp-type</code></td>
+		  <td>тип ICMP</td>
+		  <td><code>--icmp-type echo-request</code></td>
+		</tr>
+	  </tbody>
+	</table>
+
+
+**Явные критерии**
+
+Должны быть загружены явно, с помощью ключа **-m** или **--match**. Так, например, если мы
+собираемся использовать критерии state, то мы должны явно указать это в строке правила:
+**-m state** левее используемого критерия.
+
+.. raw:: html
+
+	<style>
+     .sphinx-custom-table {
+       border-collapse: collapse;
+       width: 100%;
+     }
+     .sphinx-custom-table th,
+     .sphinx-custom-table td {
+       border: 1px solid #444;
+       padding: 6px 8px;
+     }
+    </style>
+	
+	<table class="sphinx-custom-table"> 
+	  <thead>
+		<tr>
+		  <th>Модуль</th>
+		  <th>Что добавляет</th>
+		  <th>Пример</th>
+		</tr>
+	  </thead>
+	  <tbody>
+		<tr>
+		  <td><code>-m state --state NEW,ESTABLISHED,RELATED</code></td>
+		  <td>состояние соединения</td>
+		  <td><code>-m state --state ESTABLISHED,RELATED -j ACCEPT</code></td>
+		</tr>
+		<tr>
+		  <td><code>-m conntrack --ctstate …</code></td>
+		  <td>то же, современный вариант state</td>
+		  <td><code>-m conntrack --ctstate NEW,ESTABLISHED</code></td>
+		</tr>
+		<tr>
+		  <td><code>-m multiport --dports 22,80,443</code></td>
+		  <td>несколько портов в одном правиле (до 15, только с <code>-p tcp/udp</code>)</td>
+		  <td><code>-p tcp -m multiport --dports 22,80,443 -j ACCEPT</code></td>
+		</tr>
+		<tr>
+		  <td><code>-m connlimit --connlimit-above N</code></td>
+		  <td>лимит параллельных соединений</td>
+		  <td><code>--connlimit-above 3 -j REJECT</code></td>
+		</tr>
+		<tr>
+		  <td><code>-m limit --limit 5/min</code></td>
+		  <td>ограничение частоты (для LOG)</td>
+		  <td><code>-m limit --limit 5/min -j LOG</code></td>
+		</tr>
+		<tr>
+		  <td><code>-m recent --update --seconds 180 --hitcount 4</code></td>
+		  <td>отслеживание «недавних» адресов (защита от перебора)</td>
+		  <td>см. пример ниже</td>
+		</tr>
+		<tr>
+		  <td><code>-m comment --comment "текст"</code></td>
+		  <td>поясняющий комментарий к правилу</td>
+		  <td><code>-m comment --comment "Allow SSH"</code></td>
+		</tr>
+	  </tbody>
+	</table>
