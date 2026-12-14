@@ -430,3 +430,190 @@ IPTABLES
 		</tr>
 	  </tbody>
 	</table>
+	
+Действия и переходы
+===================
+
+Действия и переходы сообщают правилу, что необходимо выполнить, если пакет
+соотвествует заданному критерию. Чаще всего употребляются действия **ACCEPT** и **DROP**.
+
+
+.. raw:: html
+
+	<style>
+     .sphinx-custom-table {
+       border-collapse: collapse;
+       width: 100%;
+     }
+     .sphinx-custom-table th,
+     .sphinx-custom-table td {
+       border: 1px solid #444;
+       padding: 6px 8px;
+     }
+    </style>
+	
+	<table class="sphinx-custom-table"> 
+	  <thead>
+		<tr>
+		  <th>Действие</th>
+		  <th>Что делает</th>
+		  <th>Когда</th>
+		</tr>
+	  </thead>
+	  <tbody>
+		<tr>
+		  <td><code>ACCEPT</code></td>
+		  <td>пропустить пакет</td>
+		  <td>разрешённый трафик</td>
+		</tr>
+		<tr>
+		  <td><code>DROP</code></td>
+		  <td>отбросить без ответа</td>
+		  <td>«хост молчит», скрытность</td>
+		</tr>
+		<tr>
+		  <td><code>REJECT</code></td>
+		  <td>отбросить + ICMP-ошибка отправителю</td>
+		  <td>диагностика, понятный отказ</td>
+		</tr>
+		<tr>
+		  <td><code>LOG</code></td>
+		  <td>записать в журнал (<code>--log-prefix</code>, <code>--log-level</code>) и продолжить</td>
+		  <td>отладка, мониторинг</td>
+		</tr>
+		<tr>
+		  <td><code>DNAT</code></td>
+		  <td>подменить адрес назначения (<code>--to-destination</code>)</td>
+		  <td>проброс портов, <code>nat PREROUTING</code></td>
+		</tr>
+		<tr>
+		  <td><code>SNAT</code></td>
+		  <td>подменить адрес источника (<code>--to-source</code>)</td>
+		  <td>шлюз с фиксированным внешним IP, <code>nat POSTROUTING</code></td>
+		</tr>
+		<tr>
+		  <td><code>MASQUERADE</code></td>
+		  <td>SNAT с динамическим адресом интерфейса</td>
+		  <td>шлюз с DHCP/PPP внешним IP</td>
+		</tr>
+		<tr>
+		  <td><code>REDIRECT</code></td>
+		  <td>перенаправить на другой порт этой же машины</td>
+		  <td>проксирование</td>
+		</tr>
+		<tr>
+		  <td><code>RETURN</code></td>
+		  <td>выйти из пользовательской цепочки обратно в вызывающую</td>
+		  <td>конец своей цепочки</td>
+		</tr>
+		<tr>
+		  <td><code>QUEUE</code></td>
+		  <td>передать пакет пользовательскому приложению</td>
+		  <td>DPI, обработка в userspace</td>
+		</tr>
+	  </tbody>
+	</table>
+	
+Примеры
+********
+
+Просмотр и диагностика
+======================
+
+::
+
+	iptables -L -n -v --line-numbers     # всё, с номерами и счётчиками
+	iptables -L INPUT -n                 # только INPUT
+	iptables -S                          # построчно, удобно для бэкапа
+	iptables -t nat -L -vn               # nat по умолчанию не виден!
+
+Базовая защита сервера (порядок критичен — SSH до DROP)
+=======================================================
+
+::
+
+	iptables -A INPUT -i lo -j ACCEPT
+	iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+	iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+	iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+	iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+	iptables -P INPUT DROP
+	iptables -P FORWARD DROP
+	iptables -P OUTPUT ACCEPT
+
+Блокировка по IP
+================
+
+::
+
+	iptables -A INPUT -s 172.10.10.1 -j DROP              # весь входящий с IP
+	iptables -A INPUT -s 192.168.111.1 -j ACCEPT          # разрешить весь с IP
+	iptables -A INPUT -i eth0 -s 192.168.252.10 -j DROP   # с конкретного интерфейса
+
+Порты: один, несколько, диапазон
+================================
+
+::
+
+	# По одному правилу на порт
+	iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+	iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+	iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+
+	# Одним правилом — до 15 портов (multiport, обязателен -p)
+	iptables -A INPUT -p tcp -m multiport --dports 22,80,443 -j ACCEPT
+
+	# Диапазон
+	iptables -A INPUT -p tcp --dport 1024:65535 -j ACCEPT
+
+Ограничение соединений
+=======================
+
+::
+
+	# Не больше 3 одновременных SSH с одного клиента
+	iptables -A INPUT -p tcp --syn --dport 22 -m connlimit --connlimit-above 3 -j REJECT
+
+	# Не больше 20 HTTP с одной /24-сети
+	iptables -A INPUT -p tcp --syn --dport 80 -m connlimit --connlimit-above 20 --connlimit-mask 24 -j DROP
+
+Защита SSH от перебора (recent)
+================================
+
+::
+
+	iptables -A INPUT -p tcp --dport 22 -m state --state NEW -m recent --update --seconds 180 --hitcount 4 --name DEFAULT --rsource -j DROP
+	iptables -A INPUT -p tcp --dport 22 -m state --state NEW -j ACCEPT
+
+Логирование запрета (не чаще 5 записей в минуту)
+==================================================
+
+::
+
+	iptables -A INPUT -m limit --limit 5/min -j LOG --log-prefix "iptables denied: " --log-level 7
+	iptables -A INPUT -j REJECT
+
+NAT
+===
+
+::
+
+	# Маскарад всей локальной сети под внешний интерфейс
+	iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE
+
+	# Проброс внешнего 8080 на внутренний сервер
+	iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.10:80
+
+	# REDIRECT: локальный прокси, порт 80 → 8080 этой же машины
+	iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 -j REDIRECT --to-port 8080
+
+Отрицание (!)
+=============
+
+::
+
+	# Всё, кроме tcp
+	iptables -A INPUT ! -p tcp -j ACCEPT
+
+	# Все, кроме подсети 192.168.1.0/24
+	iptables -A INPUT ! -s 192.168.1.0/24 -j DROP
