@@ -112,7 +112,7 @@ IPTABLES
 
 - **действие (-j)** — что сделать с совпавшим пакетом: ACCEPT, DROP, REJECT, LOG, DNAT, MASQUERADE.
 
-Критерии и команды бывают в полной и сокращённой форме (**--append / -A**). 
+Критерии и команды бывают в полной и сокращённой форме (** --append / -A**). 
 
 Перед большинством критериев можно ставить ! — логическое отрицание ("не tcp", "не с этого IP").
 
@@ -248,4 +248,60 @@ IPTABLES
 Если в правиле отбора пакета критерий не определѐн, значит возможно любое значение
 критерия.
 
+**Общие критерии**
 
+.. raw:: html
+
+	<style>
+     .sphinx-custom-table {
+       border-collapse: collapse;
+       width: 100%;
+     }
+     .sphinx-custom-table th,
+     .sphinx-custom-table td {
+       border: 1px solid #444;
+       padding: 6px 8px;
+     }
+    </style>
+	
+	<table class="sphinx-custom-table"> 
+	  <thead>
+		<tr>
+		  <th>Критерий</th>
+		  <th>Что проверяет</th>
+		  <th>Пример</th>
+		</tr>
+	  </thead>
+	  <tbody>
+		<tr>
+		  <td><code>-p tcp/udp/icmp</code></td>
+		  <td>протокол (можно номером: <code>-p 6</code> = tcp)</td>
+		  <td><code>-p tcp</code></td>
+		</tr>
+		<tr>
+		  <td><code>-s адрес/подсеть</code></td>
+		  <td>источник (IP или сеть)</td>
+		  <td><code>-s 192.168.1.0/24</code></td>
+		</tr>
+		<tr>
+		  <td><code>-d адрес/подсеть</code></td>
+		  <td>получатель</td>
+		  <td><code>-d 10.0.0.5</code></td>
+		</tr>
+		<tr>
+		  <td><code>-i интерфейс</code></td>
+		  <td>входящий интерфейс</td>
+		  <td><code>-i eth0</code></td>
+		</tr>
+		<tr>
+		  <td><code>-o интерфейс</code></td>
+		  <td>исходящий интерфейс</td>
+		  <td><code>-o eth1</code></td>
+		</tr>
+		<tr>
+		  <td><code>-f</code></td>
+		  <td>фрагмент фрагментированного пакета (<code>! -f</code> — не фрагмент)</td>
+		  <td><code>-f</code></td>
+		</tr>
+	  </tbody>
+	</table>
