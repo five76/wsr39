@@ -517,8 +517,8 @@ IPTABLES
 Примеры
 ********
 
-Просмотр и диагностика
-''''''''''''''''''''''
+**Просмотр и диагностика**
+
 
 ::
 
@@ -527,8 +527,7 @@ IPTABLES
 	iptables -S                          # построчно, удобно для бэкапа
 	iptables -t nat -L -vn               # nat по умолчанию не виден!
 
-Базовая защита сервера (порядок критичен — SSH до DROP)
-''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+**Базовая защита сервера (порядок критичен — SSH до DROP)**
 
 ::
 
@@ -541,8 +540,8 @@ IPTABLES
 	iptables -P FORWARD DROP
 	iptables -P OUTPUT ACCEPT
 
-Блокировка по IP
-'''''''''''''''''
+**Блокировка по IP**
+
 
 ::
 
@@ -550,8 +549,7 @@ IPTABLES
 	iptables -A INPUT -s 192.168.111.1 -j ACCEPT          # разрешить весь с IP
 	iptables -A INPUT -i eth0 -s 192.168.252.10 -j DROP   # с конкретного интерфейса
 
-Порты: один, несколько, диапазон
-================================
+**Порты: один, несколько, диапазон**
 
 ::
 
@@ -566,8 +564,7 @@ IPTABLES
 	# Диапазон
 	iptables -A INPUT -p tcp --dport 1024:65535 -j ACCEPT
 
-Ограничение соединений
-=======================
+**Ограничение соединений**
 
 ::
 
@@ -577,24 +574,21 @@ IPTABLES
 	# Не больше 20 HTTP с одной /24-сети
 	iptables -A INPUT -p tcp --syn --dport 80 -m connlimit --connlimit-above 20 --connlimit-mask 24 -j DROP
 
-Защита SSH от перебора (recent)
-================================
+**Защита SSH от перебора (recent)**
 
 ::
 
 	iptables -A INPUT -p tcp --dport 22 -m state --state NEW -m recent --update --seconds 180 --hitcount 4 --name DEFAULT --rsource -j DROP
 	iptables -A INPUT -p tcp --dport 22 -m state --state NEW -j ACCEPT
 
-Логирование запрета (не чаще 5 записей в минуту)
-==================================================
+**Логирование запрета (не чаще 5 записей в минуту)**
 
 ::
 
 	iptables -A INPUT -m limit --limit 5/min -j LOG --log-prefix "iptables denied: " --log-level 7
 	iptables -A INPUT -j REJECT
 
-NAT
-===
+**NAT**
 
 ::
 
@@ -607,8 +601,7 @@ NAT
 	# REDIRECT: локальный прокси, порт 80 → 8080 этой же машины
 	iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 -j REDIRECT --to-port 8080
 
-Отрицание (!)
-=============
+**Отрицание (!)**
 
 ::
 
