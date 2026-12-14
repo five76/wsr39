@@ -542,7 +542,6 @@ IPTABLES
 
 **Блокировка по IP**
 
-
 ::
 
 	iptables -A INPUT -s 172.10.10.1 -j DROP              # весь входящий с IP
