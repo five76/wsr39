@@ -138,7 +138,7 @@ IPTABLES
      }
     </style>
 	
-	<table>
+	<table class="sphinx-custom-table"> 
     <thead>
 		<tr>
 		  <th>Команда</th>
